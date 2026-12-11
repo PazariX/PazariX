@@ -1,447 +1,813 @@
 <!DOCTYPE html>
-
 <html lang="tr">
-
 <head>
-
 <meta charset="UTF-8">
-
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pazarix</title>
 
 <style>
-
 *{box-sizing:border-box}
-
 body{margin:0;font-family:Arial;background:#f4f6fa;color:#14213d}
-
-header{background:#14213d;color:#ffb703;padding:20px;display:flex;justify-content:space-between;align-items:center}
-
-.logo{font-size:32px;font-weight:bold}
-
-button{background:#ffb703;color:#14213d;border:0;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer}
-
+header{background:#14213d;color:#ffb703;padding:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.logo{font-size:32px;font-weight:bold;cursor:pointer}
+button{background:#ffb703;color:#14213d;border:0;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer;margin:3px}
+button:disabled{opacity:.5}
 .hero{background:linear-gradient(135deg,#14213d,#2563eb);color:white;text-align:center;padding:30px 15px}
-
 input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:8px;font-size:16px}
-
 main{max-width:1200px;margin:auto;padding:15px}
-
-.categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px}
-
-.category{background:white;padding:20px 5px;border-radius:12px;text-align:center;cursor:pointer}
-
-.category:hover{background:#ffdf80}
-
-.category span{display:block;font-size:30px;margin-bottom:8px}
-
-.listings{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-
-.card{background:white;border-radius:12px;overflow:hidden;padding:12px}
-
+.categories,.listings{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.category,.card,.panel{background:white;padding:12px;border-radius:12px}
+.category{text-align:center;cursor:pointer}
+.category span{display:block;font-size:30px}
+.card{overflow:hidden;overflow-wrap:anywhere}
 .card img{width:100%;height:170px;object-fit:cover;border-radius:8px}
-
 .price{color:green;font-size:22px;font-weight:bold}
-
 .whatsapp{display:block;background:#168a48;color:white;text-decoration:none;text-align:center;padding:12px;border-radius:8px}
-
-#formBox{display:none;background:white;padding:20px;border-radius:12px;margin:15px 0}
-
+.panel{margin:15px 0}
 footer{background:#14213d;color:white;text-align:center;padding:25px;margin-top:40px}
-
+[hidden]{display:none!important}
+#status{white-space:pre-wrap}
 </style>
-
 </head>
 
 <body>
 
 <header>
-
-<div class="logo" onclick="location.reload()">Pazarix</div>
-
-<button onclick="openForm()">+ İlan Ver</button>
-
+<div class="logo" id="home">Pazarix</div>
+<div>
+<button id="account">Giriş / Üye Ol</button>
+<button id="mine" hidden>İlanlarım</button>
+<button id="fav" hidden>Favorilerim</button>
+<button id="admin" hidden>Yönetici</button>
+<button id="add">+ İlan Ver</button>
+<button id="logout" hidden>Çıkış</button>
+</div>
 </header>
 
 <section class="hero">
-
 <h1>Şırnak'ın Alım Satım Pazarı</h1>
-
 <p>Al, sat, takas et. Her şey Pazarix'te!</p>
-
-<input id="search" placeholder="Ne arıyorsun?" oninput="render()">
-
-<select id="district" onchange="render()">
-
+<input id="search" placeholder="Ne arıyorsun?">
+<select id="district">
 <option value="">Tüm İlçeler</option>
-
 </select>
-
 </section>
 
 <main>
 
-<h2>Kategoriler</h2>
+<p id="status" role="status"></p>
 
+<section class="panel" id="authBox" hidden>
+<h2>Üyelik</h2>
+<form id="authForm">
+<input id="email" type="email" placeholder="E-posta" required>
+<input id="password" type="password" placeholder="Şifre (en az 8 karakter)" minlength="8" required>
+<button value="login">Giriş Yap</button>
+<button value="signup">Üye Ol</button>
+<button type="button" id="closeAuth">Kapat</button>
+</form>
+</section>
+
+<h2>Kategoriler</h2>
 <div class="categories" id="categories"></div>
 
-<div id="formBox">
-
-<h2>Ücretsiz İlan Ver</h2>
+<section class="panel" id="formBox" hidden>
+<h2 id="formTitle">Ücretsiz İlan Ver</h2>
 
 <form id="form">
-
-<input id="title" placeholder="İlan başlığı" required>
-
+<input id="title" placeholder="İlan başlığı" required maxlength="150">
 <select id="category" required></select>
-
 <select id="city" required></select>
-
-<input id="price" type="number" min="0" placeholder="Fiyat TL" required>
-
-<textarea id="description" placeholder="İlan açıklaması" required></textarea>
-
-<input id="phone" type="tel" placeholder="WhatsApp numarası" required>
-
+<input id="price" type="number" min="0" step="0.01" placeholder="Fiyat TL" required>
+<textarea id="description" placeholder="İlan açıklaması" required maxlength="5000"></textarea>
+<input id="phone" type="tel" placeholder="WhatsApp numarası (herkese görünür)" required>
 <input id="photo" type="file" accept="image/*">
-
 <button type="submit">İlanı Kaydet</button>
-
-<button type="button" onclick="closeForm()">Kapat</button>
-
+<button type="button" id="closeForm">Kapat</button>
 </form>
+</section>
 
-</div>
-
-<h2>Son İlanlar</h2>
-
+<h2 id="heading">Son İlanlar</h2>
 <div class="listings" id="listings"></div>
 
 </main>
 
 <footer>
-
 <h2>Pazarix</h2>
-
 <p>Şırnak ve ilçelerinin ilan platformu</p>
-
 <p>© 2026 Pazarix</p>
-
 </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 
 const $ = id => document.getElementById(id);
 
-const categories = [
-
+const cats = [
 ["Tümü","🏠"],
-
 ["Vasıta","🚗"],
-
 ["Emlak","🏡"],
-
 ["Elektronik","📱"],
-
 ["Giyim","👕"],
-
 ["İş İlanları","💼"],
-
 ["Tarım","🚜"],
-
 ["Hayvancılık","🐄"],
-
 ["Ev ve Yaşam","🛋️"],
-
 ["Takas","🔄"],
-
 ["Diğer","📦"]
-
 ];
 
 const districts = [
-
 "Şırnak Merkez",
-
 "Silopi",
-
 "Cizre",
-
 "İdil",
-
 "Uludere",
-
-"Beytüşşebap",
-
+"Beytüşebap",
 "Güçlükonak"
-
 ];
 
+let user = null;
+let isAdmin = false;
 let selected = "Tümü";
+let mode = "home";
+let rows = [];
+let favorites = new Set();
+let editing = null;
 
-let listings = [];
+function status(s){
+$("status").textContent = s;
+}
 
-try {
+function fail(e){
+status("İşlem başarısız: " + (e.message || e));
+}
 
-listings = JSON.parse(localStorage.getItem("pazarix")) || [];
+function button(t,fn){
+const b = document.createElement("button");
+b.textContent = t;
+b.onclick = () => Promise.resolve().then(fn).catch(fail);
+return b;
+}
 
-} catch(e) {}
+function el(tag,t){
+const n = document.createElement(tag);
+n.textContent = t;
+return n;
+}
 
-categories.forEach(([name,emoji])=>{
+for(const [name,emoji] of cats){
 
-const box = document.createElement("div");
-
-box.className = "category";
-
-box.innerHTML = "<span>"+emoji+"</span>"+name;
-
-box.onclick = ()=>{
-
+const b = button("",()=>{
 selected = name;
-
 render();
+});
 
-};
+b.append(el("span",emoji));
+b.append(document.createTextNode(name));
+b.className = "category";
 
-$("categories").appendChild(box);
+$("categories").append(b);
 
 if(name !== "Tümü"){
-
 $("category").add(new Option(name,name));
+}
 
 }
 
-});
-
-districts.forEach(name=>{
-
+for(const name of districts){
 $("district").add(new Option(name,name));
-
 $("city").add(new Option(name,name));
+}
 
-});
+const db = window.supabase
+? window.supabase.createClient(
+"https://azpuoemlczhbyaaoyszl.supabase.co",
+"sb_publishable_TCSAH-8a46htaJwupHa4MA_7GIO2ZX4"
+)
+: null;
 
-function openForm(){
+async function load(){
 
-$("formBox").style.display="block";
+if(!db){
+throw Error("Supabase bağlantısı yüklenemedi.");
+}
 
-$("formBox").scrollIntoView({behavior:"smooth"});
+let q = db.from("listings")
+.select("*")
+.order("featured",{ascending:false})
+.order("created_at",{ascending:false});
+
+if(mode === "home" || mode === "fav"){
+q = q.eq("approved",true);
+}
+
+if(mode === "mine"){
+if(!user) throw Error("Giriş gerekli.");
+q = q.eq("user_id",user.id);
+}
+
+if(mode === "admin" && !isAdmin){
+throw Error("Yönetici yetkisi gerekli.");
+}
+
+const {data,error} = await q;
+
+if(error) throw error;
+
+rows = data || [];
+favorites = new Set();
+
+if(user){
+
+const f = await db.from("favorites")
+.select("listing_id")
+.eq("user_id",user.id);
+
+if(f.error) throw f.error;
+
+favorites = new Set(
+f.data.map(x=>x.listing_id)
+);
 
 }
 
-function closeForm(){
-
-$("formBox").style.display="none";
-
-}
-
-function safe(value){
-
-return String(value).replace(/[&<>"']/g,c=>({
-
-"&":"&amp;",
-
-"<":"&lt;",
-
-">":"&gt;",
-
-'"':"&quot;",
-
-"'":"&#39;"
-
-})[c]);
+render();
 
 }
 
 function render(){
 
-const query = $("search").value.toLocaleLowerCase("tr");
+const root = $("listings");
+root.replaceChildren();
 
-const district = $("district").value;
+const query = $("search").value
+.toLocaleLowerCase("tr");
 
-const filtered = listings.filter(item=>
+for(const x of rows){
 
-(selected==="Tümü" || item.category===selected)
+if(mode === "fav" && !favorites.has(x.id)) continue;
 
-&& (!district || item.city===district)
+if(selected !== "Tümü" && x.category !== selected) continue;
 
-&& item.title.toLocaleLowerCase("tr").includes(query)
+if($("district").value && x.city !== $("district").value) continue;
+
+if(!String(x.title).toLocaleLowerCase("tr").includes(query)) continue;
+
+const c = el("article","");
+c.className = "card";
+
+if(/^data:image\/jpeg;base64,/.test(x.photo || "")){
+
+const i = document.createElement("img");
+i.src = x.photo;
+i.alt = "İlan fotoğrafı";
+c.append(i);
+
+}
+
+c.append(el("h3",x.title));
+
+const p = el("p",
+Number(x.price).toLocaleString("tr-TR") + " ₺"
+);
+
+p.className = "price";
+
+c.append(
+p,
+el("p","📍 " + x.city),
+el("p",x.description)
+);
+
+if(x.featured){
+c.append(el("p","⭐ Vitrin"));
+}
+
+if(!x.approved){
+c.append(el("p","⏳ Onay bekliyor"));
+}
+
+if(/^905\d{9}$/.test(x.phone || "")){
+
+const a = el("a","WhatsApp ile Ulaş");
+
+a.className = "whatsapp";
+a.href = "https://wa.me/" + x.phone;
+a.target = "_blank";
+a.rel = "noopener noreferrer";
+
+c.append(a);
+
+}
+
+if(user){
+
+c.append(button(
+favorites.has(x.id)
+? "♥️ Favoriden çıkar"
+: "♡ Favoriye ekle",
+
+async()=>{
+
+const r = favorites.has(x.id)
+
+? await db.from("favorites")
+.delete()
+.eq("user_id",user.id)
+.eq("listing_id",x.id)
+
+: await db.from("favorites")
+.insert({
+user_id:user.id,
+listing_id:x.id
+});
+
+if(r.error) throw r.error;
+
+await load();
+
+}
+
+));
+
+if(x.user_id === user.id || isAdmin){
+
+c.append(
+
+button("Düzenle",()=>openForm(x)),
+
+button("Sil",async()=>{
+
+if(!confirm("İlan silinsin mi?")) return;
+
+const r = await db.from("listings")
+.delete()
+.eq("id",x.id)
+.select("id");
+
+if(r.error) throw r.error;
+
+if(!r.data.length){
+throw Error("Silme yetkisi yok.");
+}
+
+await load();
+
+})
 
 );
 
-$("listings").innerHTML="";
+}
 
-if(!filtered.length){
+if(isAdmin){
 
-$("listings").textContent="Henüz ilan bulunmuyor.";
+c.append(
 
+button(
+x.approved ? "Onayı kaldır" : "Onayla",
+()=>moderate(x,{approved:!x.approved})
+),
+
+button(
+x.featured ? "Vitrinden kaldır" : "Vitrine çıkar",
+()=>moderate(x,{featured:!x.featured})
+)
+
+);
+
+}
+
+}
+
+root.append(c);
+
+}
+
+if(!root.children.length){
+root.textContent = "Henüz ilan bulunmuyor.";
+}
+
+}
+
+async function moderate(x,patch){
+
+if(!isAdmin){
+throw Error("Yönetici yetkisi gerekli.");
+}
+
+const r = await db.from("listings")
+.update(patch)
+.eq("id",x.id)
+.select("id");
+
+if(r.error) throw r.error;
+
+if(!r.data.length){
+throw Error("Yönetici yetkisi doğrulanamadı.");
+}
+
+await load();
+
+}
+
+function openForm(x=null){
+
+if(!user){
+
+$("authBox").hidden = false;
+status("İlan vermek için giriş yap.");
 return;
 
 }
 
-filtered.forEach(item=>{
+editing = x;
 
-const card=document.createElement("div");
+$("form").reset();
 
-card.className="card";
+$("formTitle").textContent = x
+? "İlanı düzenle"
+: "Ücretsiz İlan Ver";
 
-const image = /^data:image\/jpeg;base64,/.test(item.photo)
-? '<img src="' + safe(item.photo) + '" alt="İlan fotoğrafı">'
-: "";
+if(x){
 
-card.innerHTML=`
+for(const k of [
+"title",
+"category",
+"city",
+"price",
+"description",
+"phone"
+]){
 
-${image}
+$(k).value = x[k] ?? "";
 
-<h3>${safe(item.title)}</h3>
+}
 
-<p class="price">${Number(item.price).toLocaleString("tr-TR")} ₺</p>
+}
 
-<p>📍 ${safe(item.city)}</p>
+$("formBox").hidden = false;
 
-<p>${safe(item.description)}</p>
-
-<a class="whatsapp"
-
-href="https://wa.me/${item.phone.replace(/\D/g,"")}"
-
-target="_blank" rel="noopener">
-
-WhatsApp ile Ulaş
-
-</a>
-
-`;
-
-$("listings").appendChild(card);
-
+$("formBox").scrollIntoView({
+behavior:"smooth"
 });
 
 }
 
-function readPhoto(file){
+function photo(file){
 
 return new Promise((resolve,reject)=>{
 
-const img=new Image();
+if(file.size > 15000000){
+return reject(Error("Fotoğraf en fazla 15 MB olabilir."));
+}
 
-const url=URL.createObjectURL(file);
+const img = new Image();
+const url = URL.createObjectURL(file);
 
-img.onload=()=>{
+img.onload = ()=>{
 
-const canvas=document.createElement("canvas");
+try{
 
-const scale=Math.min(1,800/Math.max(img.width,img.height));
+const c = document.createElement("canvas");
 
-canvas.width=img.width*scale;
+const s = Math.min(
+1,
+800 / Math.max(img.width,img.height)
+);
 
-canvas.height=img.height*scale;
+c.width = Math.max(1,Math.round(img.width*s));
+c.height = Math.max(1,Math.round(img.height*s));
 
-canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+c.getContext("2d").drawImage(
+img,0,0,c.width,c.height
+);
+
+resolve(c.toDataURL("image/jpeg",0.7));
+
+}catch(e){
+
+reject(e);
+
+}finally{
 
 URL.revokeObjectURL(url);
 
-resolve(canvas.toDataURL("image/jpeg",0.7));
+}
 
 };
 
-img.onerror=()=>{
+img.onerror = ()=>{
 
 URL.revokeObjectURL(url);
-
-reject();
+reject(Error("Fotoğraf okunamadı."));
 
 };
 
-img.src=url;
+img.src = url;
 
 });
 
 }
 
-$("form").onsubmit=async function(e){
+$("form").onsubmit = async e=>{
 
 e.preventDefault();
 
-let phone=$("phone").value.replace(/\D/g,"");
-
-if(phone.startsWith("0")){
-
-phone="90"+phone.slice(1);
-
-}else if(phone.length===10){
-
-phone="90"+phone;
-
-}
-
-if(!/^905\d{9}$/.test(phone)){
-
-alert("Geçerli telefon numarası giriniz.");
-
-return;
-
-}
+const b = e.submitter;
+b.disabled = true;
 
 try{
 
-let photo="";
+if(!user) throw Error("Giriş gerekli.");
 
-const file=$("photo").files[0];
+let phone = $("phone").value.replace(/\D/g,"");
 
-if(file) photo=await readPhoto(file);
+if(phone.startsWith("0")){
+phone = "90" + phone.slice(1);
+}else if(phone.length === 10){
+phone = "90" + phone;
+}
 
-const item={
+if(!/^905\d{9}$/.test(phone)){
+throw Error("Geçerli telefon numarası gir.");
+}
 
-title:$("title").value,
+const item = {phone};
 
-category:$("category").value,
+for(const k of [
+"title",
+"category",
+"city",
+"description"
+]){
 
-city:$("city").value,
+item[k] = $(k).value.trim();
 
-price:$("price").value,
+}
 
-description:$("description").value,
+item.price = Number($("price").value);
 
-phone:phone,
+if($("photo").files[0]){
 
-photo:photo
+item.photo = await photo($("photo").files[0]);
 
-};
+}else if(!editing){
 
-const updated=[item,...listings];
+item.photo = "";
 
-localStorage.setItem("pazarix",JSON.stringify(updated));
+}
 
-listings=updated;
+let r;
 
-this.reset();
+if(editing){
 
-closeForm();
+r = await db.from("listings")
+.update(item)
+.eq("id",editing.id)
+.select("id");
 
-selected="Tümü";
+}else{
 
-$("search").value="";
+r = await db.from("listings")
+.insert({
+...item,
+user_id:user.id,
+approved:false,
+featured:false
+})
+.select("id");
 
-$("district").value="";
+}
 
-render();
+if(r.error) throw r.error;
 
-alert("İlan kaydedildi!");
+if(!r.data.length){
+throw Error("İlan kaydı doğrulanamadı.");
+}
+
+$("formBox").hidden = true;
+
+await switchMode("mine");
+
+status("İlan kaydedildi. Yayın durumu İlanlarım bölümünde görünür.");
 
 }catch(e){
 
-alert("İlan kaydedilemedi.");
+fail(e);
+
+}finally{
+
+b.disabled = false;
 
 }
 
 };
 
+$("authForm").onsubmit = async e=>{
+
+e.preventDefault();
+
+const b = e.submitter;
+b.disabled = true;
+
+try{
+
+if(!db) throw Error("Supabase bağlantısı yok.");
+
+const credentials = {
+
+email:$("email").value.trim(),
+password:$("password").value
+
+};
+
+const r = b.value === "signup"
+
+? await db.auth.signUp({
+...credentials,
+options:{
+emailRedirectTo:location.origin
+}
+})
+
+: await db.auth.signInWithPassword(credentials);
+
+if(r.error) throw r.error;
+
+$("password").value = "";
+
+if(r.data.session){
+
+$("authBox").hidden = true;
+
+await sync(r.data.session);
+
+}else{
+
+status("E-posta doğrulama bağlantısını kontrol et.");
+
+}
+
+}catch(e){
+
+fail(e);
+
+}finally{
+
+b.disabled = false;
+
+}
+
+};
+
+async function switchMode(m){
+
+if((m === "mine" || m === "fav") && !user){
+throw Error("Giriş gerekli.");
+}
+
+if(m === "admin" && !isAdmin){
+throw Error("Yönetici yetkisi gerekli.");
+}
+
+mode = m;
+selected = "Tümü";
+
+$("search").value = "";
+$("district").value = "";
+
+$("heading").textContent = {
+
+home:"Son İlanlar",
+mine:"İlanlarım",
+fav:"Favorilerim",
+admin:"Yönetici Paneli"
+
+}[m];
+
+await load();
+
+}
+
+async function sync(session){
+
+user = session?.user || null;
+isAdmin = false;
+
+if(user){
+
+const r = await db.rpc("is_admin");
+
+if(!r.error){
+
+isAdmin = r.data === true;
+
+}else{
+
+status("Yönetici yetkisi kontrol edilemedi: " + r.error.message);
+
+}
+
+}
+
+for(const k of ["mine","fav","logout"]){
+
+$(k).hidden = !user;
+
+}
+
+$("account").hidden = !!user;
+$("admin").hidden = !isAdmin;
+$("formBox").hidden = true;
+
+if(user){
+$("authBox").hidden = true;
+}
+
+await switchMode("home");
+
+}
+
+function bind(id,fn){
+
+$(id).onclick = ()=>Promise.resolve()
+.then(fn)
+.catch(fail);
+
+}
+
+bind("home",()=>switchMode("home"));
+
+bind("mine",()=>switchMode("mine"));
+
+bind("fav",()=>switchMode("fav"));
+
+bind("admin",()=>switchMode("admin"));
+
+bind("add",()=>openForm());
+
+bind("account",()=>{
+
+$("authBox").hidden = false;
+
+});
+
+bind("closeAuth",()=>{
+
+$("authBox").hidden = true;
+
+});
+
+bind("closeForm",()=>{
+
+$("formBox").hidden = true;
+
+});
+
+bind("logout",async()=>{
+
+const r = await db.auth.signOut();
+
+if(r.error) throw r.error;
+
+await sync(null);
+
+});
+
+$("search").oninput = render;
+$("district").onchange = render;
+
 render();
+
+if(db){
+
+db.auth.onAuthStateChange((event,session)=>{
+
+if(event === "SIGNED_IN" || event === "SIGNED_OUT"){
+
+setTimeout(()=>sync(session).catch(fail),0);
+
+}
+
+});
+
+db.auth.getSession().then(r=>{
+
+if(r.error) throw r.error;
+
+return sync(r.data.session);
+
+}).catch(fail);
+
+}else{
+
+status("Supabase bağlantısı yüklenemedi. İnternet bağlantısını kontrol edin.");
+
+}
 
 </script>
 
 </body>
-
 </html>
