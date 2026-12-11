@@ -1,1 +1,342 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pazarix | Bölgenin Alım Satım Merkezi</title>
+  <style>
+    :root {
+      --mor: #5b21b6;
+      --mor-koyu: #4c1d95;
+      --mor-acik: #f3e8ff;
+      --turuncu: #f97316;
+      --turuncu-koyu: #ea580c;
+      --beyaz: #ffffff;
+      --zemin: #faf8ff;
+      --metin: #1e1b4b;
+      --gri: #64748b;
+      --sinir: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: var(--zemin); color: var(--metin); }
+    header {
+      background: linear-gradient(135deg, var(--mor), var(--mor-koyu));
+      color: var(--beyaz);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .logo-alan h1 { font-size: 28px; letter-spacing: 0.5px; }
+    .logo-alan p { font-size: 13px; color: #fed7aa; margin-top: 2px; }
+    .ilan-ver-btn {
+      background: var(--turuncu);
+      color: var(--beyaz);
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .ilan-ver-btn:hover { background: var(--turuncu-koyu); }
+    .arama-bandi {
+      background: var(--beyaz);
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--sinir);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+    .arama-bandi input, .arama-bandi select, .arama-bandi button {
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+    }
+    .arama-bandi input { min-width: 240px; flex: 1; max-width: 420px; }
+    .arama-bandi button {
+      background: var(--mor);
+      color: var(--beyaz);
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 12px 22px;
+    }
+    .container { max-width: 1140px; margin: 24px auto; padding: 0 18px; }
+    h2 { font-size: 20px; margin-bottom: 14px; color: var(--mor); }
+    .kategoriler {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .kat-kart {
+      background: var(--beyaz);
+      border: 1px solid var(--sinir);
+      border-left: 4px solid var(--turuncu);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .kat-kart.aktif {
+      background: var(--mor-acik);
+      border-color: var(--mor);
+      color: var(--mor);
+    }
+    .ilanlar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    .ilan-kart {
+      background: var(--beyaz);
+      border: 1px solid var(--sinir);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .etiket {
+      display: inline-block;
+      background: var(--mor-acik);
+      color: var(--mor);
+      font-size: 12px;
+      font-weight: bold;
+      padding: 4px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    .fiyat { font-size: 18px; font-weight: bold; color: var(--turuncu-koyu); }
+    .konum { font-size: 13px; color: var(--gri); }
+    .wp-btn {
+      display: inline-block;
+      text-align: center;
+      background: #16a34a;
+      color: var(--beyaz);
+      text-decoration: none;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .modal-arka {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-kutu {
+      background: var(--beyaz);
+      width: 100%;
+      max-width: 460px;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .modal-kutu input, .modal-kutu select, .modal-kutu textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .modal-butonlar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .iptal-btn { background: #e2e8f0; border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; }
+    .kaydet-btn { background: var(--turuncu); color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo-alan">
+      <h1>Pazarix</h1>
+      <p>Bölgenin Alım Satım Merkezi</p>
+    </div>
+    <button class="ilan-ver-btn" onclick="modalAc()">+ Ücretsiz İlan Ver</button>
+  </header>
 
+  <div class="arama-bandi">
+    <input id="aramaInput" type="text" placeholder="Ne arıyorsun? (Örn: telefon, araba, daire...)" oninput="filtrele()" />
+    <select id="ilceSec" onchange="filtrele()">
+      <option value="">Tüm İlçeler</option>
+      <option>Şırnak Merkez</option>
+      <option>Silopi</option>
+      <option>Cizre</option>
+      <option>İdil</option>
+      <option>Uludere</option>
+      <option>Beytüşşebap</option>
+      <option>Güçlükonak</option>
+    </select>
+    <button onclick="filtrele()">Ara</button>
+  </div>
+
+  <div class="container">
+    <h2>Kategoriler</h2>
+    <div class="kategoriler" id="kategoriListesi"></div>
+
+    <h2>Vitrin ve Son İlanlar</h2>
+    <div class="ilanlar-grid" id="ilanListesi"></div>
+  </div>
+
+  <div class="modal-arka" id="ilanModal">
+    <div class="modal-kutu">
+      <h3>Ücretsiz İlan Ver</h3>
+      <input id="yeniBaslik" type="text" placeholder="İlan başlığı" />
+      <select id="yeniKategori"></select>
+      <select id="yeniIlce">
+        <option>Şırnak Merkez</option>
+        <option>Silopi</option>
+        <option>Cizre</option>
+        <option>İdil</option>
+        <option>Uludere</option>
+        <option>Beytüşşebap</option>
+        <option>Güçlükonak</option>
+      </select>
+      <input id="yeniFiyat" type="text" placeholder="Fiyat (Örn: 12.500 TL veya Takas)" />
+      <input id="yeniTel" type="text" placeholder="Telefon / WhatsApp (Örn: 905XXXXXXXXX)" />
+      <textarea id="yeniAciklama" rows="3" placeholder="Kısa açıklama..."></textarea>
+      <div class="modal-butonlar">
+        <button class="iptal-btn" onclick="modalKapat()">İptal</button>
+        <button class="kaydet-btn" onclick="ilanEkle()">Yayınla</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const kategoriler = [
+      "Tümü", "Vasıta", "Emlak", "Elektronik", "Giyim",
+      "Ev ve yaşam", "Tarım ve hayvancılık", "İş ilanları",
+      "Hizmetler", "Takas", "Diğer"
+    ];
+    let seciliKategori = "Tümü";
+    let ilanlar = JSON.parse(localStorage.getItem("pazarix_ilanlar")) || [
+      {
+        baslik: "Temiz Bakımlı Aile Aracı",
+        kategori: "Vasıta",
+        ilce: "Cizre",
+        fiyat: "685.000 TL",
+        tel: "905000000000",
+        aciklama: "Muayenesi yeni, masrafsız."
+      },
+      {
+        baslik: "Merkezde Satılık 3+1 Daire",
+        kategori: "Emlak",
+        ilce: "Şırnak Merkez",
+        fiyat: "2.450.000 TL",
+        tel: "905000000000",
+        aciklama: "Ara kat, güneş alıyor."
+      },
+      {
+        baslik: "Az Kullanılmış Dizüstü Bilgisayar",
+        kategori: "Elektronik",
+        ilce: "Silopi",
+        fiyat: "18.500 TL",
+        tel: "905000000000",
+        aciklama: "Kutusu ve şarj aleti mevcut."
+      }
+    ];
+
+    function kategorileriCiz() {
+      const kutu = document.getElementById("kategoriListesi");
+      const sec = document.getElementById("yeniKategori");
+      kutu.innerHTML = "";
+      sec.innerHTML = "";
+      kategoriler.forEach(kat => {
+        const div = document.createElement("div");
+        div.className = "kat-kart" + (seciliKategori === kat ? " aktif" : "");
+        div.textContent = kat;
+        div.onclick = () => {
+          seciliKategori = kat;
+          kategorileriCiz();
+          filtrele();
+        };
+        kutu.appendChild(div);
+
+        if (kat !== "Tümü") {
+          const opt = document.createElement("option");
+          opt.textContent = kat;
+          sec.appendChild(opt);
+        }
+      });
+    }
+
+    function ilanlariCiz(liste) {
+      const grid = document.getElementById("ilanListesi");
+      grid.innerHTML = "";
+      if (!liste.length) {
+        grid.innerHTML = "<p>Uygun ilan bulunamadı.</p>";
+        return;
+      }
+      liste.forEach(item => {
+        const telTemiz = (item.tel || "").replace(/\D/g, "");
+        const wpLink = telTemiz ? https://wa.me/${telTemiz}?text=${encodeURIComponent("Merhaba, Pazarix'teki '" + item.baslik + "' ilanı için yazıyorum.")} : "#";
+        const kart = document.createElement("div");
+        kart.className = "ilan-kart";
+        kart.innerHTML = `
+          <div>
+            <span class="etiket">${item.kategori}</span>
+            <h3>${item.baslik}</h3>
+            <p style="font-size:14px;margin-top:6px;color:#334155;">${item.aciklama || ""}</p>
+          </div>
+          <div>
+            <div class="fiyat">${item.fiyat}</div>
+            <div class="konum">${item.ilce}, Şırnak</div>
+            <a class="wp-btn" style="margin-top:10px;" href="${wpLink}" target="_blank">WhatsApp İletişim</a>
+          </div>
+        `;
+        grid.appendChild(kart);
+      });
+    }
+
+    function filtrele() {
+      const metin = document.getElementById("aramaInput").value.toLowerCase().trim();
+      const ilce = document.getElementById("ilceSec").value;
+      const sonuc = ilanlar.filter(i => {
+        const katUygun = seciliKategori === "Tümü" || i.kategori === seciliKategori;
+        const ilceUygun = !ilce || i.ilce === ilce;
+        const metinUygun = !metin || (i.baslik + " " + (i.aciklama || "")).toLowerCase().includes(metin);
+        return katUygun && ilceUygun && metinUygun;
+      });
+      ilanlariCiz(sonuc);
+    }
+
+    function modalAc() { document.getElementById("ilanModal").style.display = "flex"; }
+    function modalKapat() { document.getElementById("ilanModal").style.display = "none"; }
+
+    function ilanEkle() {
+      const baslik = document.getElementById("yeniBaslik").value.trim();
+      const kategori = document.getElementById("yeniKategori").value;
+      const ilce = document.getElementById("yeniIlce").value;
+      const fiyat = document.getElementById("yeniFiyat").value.trim() || "Belirtilmemiş";
+      const tel = document.getElementById("yeniTel").value.trim();
+      const aciklama = document.getElementById("yeniAciklama").value.trim();
+      if (!baslik) return;
+      ilanlar.unshift({ baslik, kategori, ilce, fiyat, tel, aciklama });
+      localStorage.setItem("pazarix_ilanlar", JSON.stringify(ilanlar));
+      modalKapat();
+      document.getElementById("yeniBaslik").value = "";
+      document.getElementById("yeniAciklama").value = "";
+      filtrele();
+    }
+
+    kategorileriCiz();
+    filtrele();
+  </script>
+</body>
+</html>
