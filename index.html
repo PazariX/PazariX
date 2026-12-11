@@ -127,6 +127,7 @@
       border-radius: 8px;
       font-weight: bold;
       font-size: 14px;
+      margin-top: 10px;
     }
     .modal-arka {
       display: none;
@@ -136,6 +137,7 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
+      z-index: 999;
     }
     .modal-kutu {
       background: var(--beyaz);
@@ -168,7 +170,7 @@
       <h1>Pazarix</h1>
       <p>Bölgenin Alım Satım Merkezi</p>
     </div>
-    <button class="ilan-ver-btn" onclick="modalAc()">+ Ücretsiz İlan Ver</button>
+    <button type="button" class="ilan-ver-btn" onclick="modalAc()">+ Ücretsiz İlan Ver</button>
   </header>
 
   <div class="arama-bandi">
@@ -183,7 +185,7 @@
       <option>Beytüşşebap</option>
       <option>Güçlükonak</option>
     </select>
-    <button onclick="filtrele()">Ara</button>
+    <button type="button" onclick="filtrele()">Ara</button>
   </div>
 
   <div class="container">
@@ -212,8 +214,8 @@
       <input id="yeniTel" type="text" placeholder="Telefon / WhatsApp (Örn: 905XXXXXXXXX)" />
       <textarea id="yeniAciklama" rows="3" placeholder="Kısa açıklama..."></textarea>
       <div class="modal-butonlar">
-        <button class="iptal-btn" onclick="modalKapat()">İptal</button>
-        <button class="kaydet-btn" onclick="ilanEkle()">Yayınla</button>
+        <button type="button" class="iptal-btn" onclick="modalKapat()">İptal</button>
+        <button type="button" class="kaydet-btn" onclick="ilanEkle()">Yayınla</button>
       </div>
     </div>
   </div>
@@ -285,7 +287,9 @@
       }
       liste.forEach(item => {
         const telTemiz = (item.tel || "").replace(/\D/g, "");
-        const wpLink = telTemiz ? https://wa.me/${telTemiz}?text=${encodeURIComponent("Merhaba, Pazarix'teki '" + item.baslik + "' ilanı için yazıyorum.")} : "#";
+        const wpHtml = telTemiz
+          ? <a class="wp-btn" href="https://wa.me/${telTemiz}?text=${encodeURIComponent("Merhaba, Pazarix'teki '" + item.baslik + "' ilanı için yazıyorum.")}" target="_blank">WhatsApp İletişim</a>
+          : "";
         const kart = document.createElement("div");
         kart.className = "ilan-kart";
         kart.innerHTML = `
@@ -297,7 +301,7 @@
           <div>
             <div class="fiyat">${item.fiyat}</div>
             <div class="konum">${item.ilce}, Şırnak</div>
-            <a class="wp-btn" style="margin-top:10px;" href="${wpLink}" target="_blank">WhatsApp İletişim</a>
+            ${wpHtml}
           </div>
         `;
         grid.appendChild(kart);
@@ -316,8 +320,13 @@
       ilanlariCiz(sonuc);
     }
 
-    function modalAc() { document.getElementById("ilanModal").style.display = "flex"; }
-    function modalKapat() { document.getElementById("ilanModal").style.display = "none"; }
+    function modalAc() {
+      document.getElementById("ilanModal").style.display = "flex";
+    }
+
+    function modalKapat() {
+      document.getElementById("ilanModal").style.display = "none";
+    }
 
     function ilanEkle() {
       const baslik = document.getElementById("yeniBaslik").value.trim();
@@ -326,11 +335,19 @@
       const fiyat = document.getElementById("yeniFiyat").value.trim() || "Belirtilmemiş";
       const tel = document.getElementById("yeniTel").value.trim();
       const aciklama = document.getElementById("yeniAciklama").value.trim();
-      if (!baslik) return;
+
+      if (!baslik) {
+        alert("Lütfen bir ilan başlığı girin.");
+        return;
+      }
+
       ilanlar.unshift({ baslik, kategori, ilce, fiyat, tel, aciklama });
       localStorage.setItem("pazarix_ilanlar", JSON.stringify(ilanlar));
       modalKapat();
+
       document.getElementById("yeniBaslik").value = "";
+      document.getElementById("yeniFiyat").value = "";
+      document.getElementById("yeniTel").value = "";
       document.getElementById("yeniAciklama").value = "";
       filtrele();
     }
