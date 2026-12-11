@@ -152,7 +152,13 @@ Sponsorlu Reklamlar
 <button type="button" id="closeForm">Kapat</button>
 </form>
 </section>
-
+<section class="panel" id="adAdminPanel" hidden>
+<h2>📢 Reklam Yönetim Paneli</h2>
+<button type="button" id="refreshAdRequests">
+Başvuruları Yenile
+</button>
+<div id="adAdminList"></div>
+</section>
 <h2 id="heading">Son İlanlar</h2>
 <div class="listings" id="listings"></div>
 
@@ -738,7 +744,8 @@ if(m === "admin" && !isAdmin){
 throw Error("Yönetici yetkisi gerekli.");
 }
 
-mode = m;
+mode = m;$("adAdminPanel").hidden = !(m === "admin" && isAdmin);
+$("adAdminList").replaceChildren();
 selected = "Tümü";
 
 $("search").value = "";
@@ -958,7 +965,83 @@ document.getElementById("adRequestForm").onsubmit = async function(e) {
     } finally {
         button.disabled = false;
     }
-};
+};async function loadAdRequests(){
+
+    if(!isAdmin || mode !== "admin") return;
+
+    const root = $("adAdminList");
+    root.textContent = "Başvurular yükleniyor...";
+
+    const {data,error} = await db
+        .from("advertisement_requests")
+        .select("*")
+        .order("created_at",{ascending:false});
+
+    if(!isAdmin || mode !== "admin") return;
+
+    if(error){
+        root.textContent = error.message;
+        return;
+    }
+
+    root.replaceChildren();
+
+    if(!data.length){
+        root.textContent = "Henüz reklam başvurusu yok.";
+        return;
+    }
+
+    const prices = {
+        1:100,
+        7:500,
+        15:900,
+        30:1500
+    };
+
+    for(const ad of data){
+
+        const card = el("article","");
+        card.className = "card";
+        card.style.border = "1px solid #ddd";
+        card.style.marginBottom = "12px";
+
+        card.append(
+            el("h3",ad.company_name),
+            el("p","Başlık: " + ad.title),
+            el("p","Telefon: " + ad.phone),
+            el("p","Süre: " + ad.duration_days + " gün"),
+            el("p","Ücret: " + (prices[ad.duration_days] ?? "Belirsiz") + " TL"),
+            el("p","Durum: " + ad.status),
+            el("p","Ödeme: " + (ad.payment_confirmed ? "Onaylandı" : "Bekliyor"))
+        );
+
+        root.append(card);
+
+        const image = await db.storage
+            .from("advertisement-images")
+            .createSignedUrl(ad.image_url,300);
+
+        if(!isAdmin || mode !== "admin") return;
+
+        if(!image.error){
+            const img = document.createElement("img");
+            img.src = image.data.signedUrl;
+            img.alt = "Reklam görseli";
+            card.prepend(img);
+        }else{
+            card.append(el("p","Görsel görüntülenemedi."));
+        }
+
+    }
+
+}
+
+bind("refreshAdRequests",loadAdRequests);
+
+bind("admin",async()=>{
+    await switchMode("admin");
+    await loadAdRequests();
+});
 </script>
 
 </body>
