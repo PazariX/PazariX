@@ -287,8 +287,9 @@
       }
       liste.forEach(item => {
         const telTemiz = (item.tel || "").replace(/\D/g, "");
+        const mesaj = "Merhaba, Pazarix'teki '" + item.baslik + "' ilanı için yazıyorum.";
         const wpHtml = telTemiz
-          ? <a class="wp-btn" href="https://wa.me/${telTemiz}?text=${encodeURIComponent("Merhaba, Pazarix'teki '" + item.baslik + "' ilanı için yazıyorum.")}" target="_blank">WhatsApp İletişim</a>
+          ? <a class="wp-btn" href="https://wa.me/${telTemiz}?text=${encodeURIComponent(mesaj)}" target="_blank" rel="noopener noreferrer">WhatsApp İletişim</a>
           : "";
         const kart = document.createElement("div");
         kart.className = "ilan-kart";
@@ -357,3 +358,4 @@
   </script>
 </body>
 </html>
+    
