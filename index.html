@@ -98,6 +98,41 @@ Sponsorlu Reklamlar
 <button type="button" id="openAdRequest" style="background:#ffb703;color:#14213d;width:100%;margin-top:10px;font-size:16px;">
 📢 Reklam Ver
 </button>
+</section><section class="panel" id="adRequestBox" hidden>
+
+<h2>📢 Reklam Başvurusu</h2>
+
+<form id="adRequestForm">
+
+<input id="adCompany" placeholder="Firma adı" required>
+
+<input id="adTitle" placeholder="Reklam başlığı" required>
+
+<input id="adPhone" type="tel" placeholder="Telefon numarası" required>
+
+<input id="adWebsite" type="url" placeholder="İnternet sitesi (isteğe bağlı)">
+
+<p>Reklam görseli seçin:</p>
+
+<input id="adImage" type="file" accept="image/*" required>
+
+<p>Reklam süresini seçin:</p>
+
+<select id="adDuration" required>
+<option value="1">1 Gün - 100 TL</option>
+<option value="7">7 Gün - 500 TL</option>
+<option value="15">15 Gün - 900 TL</option>
+<option value="30">30 Gün - 1500 TL</option>
+</select>
+
+<p>Reklamınız ödeme ve yönetici onayından sonra yayınlanacaktır.</p>
+
+<button type="submit">Reklam Başvurusu Gönder</button>
+
+<button type="button" id="closeAdRequest">Kapat</button>
+
+</form>
+
 </section>
 <h2>Kategoriler</h2>
 <div class="categories" id="categories"></div>
@@ -837,7 +872,93 @@ return sync(r.data.session);
 status("Supabase bağlantısı yüklenemedi. İnternet bağlantısını kontrol edin.");
 
 }
+document.getElementById("openAdRequest").onclick = async function () {
+  try {
+    const { data, error } = await db.auth.getSession();
+    if (error) throw error;
 
+    if (!data.session) {
+      alert("Reklam vermek için giriş yapmanız gerekiyor.");
+      document.getElementById("account").click();
+      return;
+    }
+
+    const box = document.getElementById("adRequestBox");
+    box.hidden = false;
+    box.scrollIntoView({ behavior: "smooth" });
+  } catch (error) {
+    alert("Bağlantı hatası: " + error.message);
+  }
+};
+
+document.getElementById("closeAdRequest").onclick = function () {
+  document.getElementById("adRequestBox").hidden = true;
+};
+
+document.getElementById("adRequestForm").onsubmit = async function(e) {
+    e.preventDefault();
+
+    const form = e.currentTarget;
+    const button = form.querySelector('[type="submit"]');
+    button.disabled = true;
+
+    try {
+        const { data, error } = await db.auth.getSession();
+        if (error) throw error;
+
+        if (!data.session) {
+            alert("Önce giriş yapmalısınız.");
+            return;
+        }
+
+        const user = data.session.user;
+        const file = document.getElementById("adImage").files[0];
+
+        if (!file) throw new Error("Reklam görseli seçin.");
+
+        const types = {
+            "image/jpeg": "jpg",
+            "image/png": "png",
+            "image/webp": "webp"
+        };
+
+        if (!types[file.type] || file.size > 5 * 1024 * 1024) {
+            throw new Error("Görsel JPG, PNG veya WEBP ve en fazla 5 MB olmalıdır.");
+        }
+
+        const path = user.id + "/" + crypto.randomUUID() + "." + types[file.type];
+
+        const upload = await db.storage
+            .from("advertisement-images")
+            .upload(path, file);
+
+        if (upload.error) throw upload.error;
+
+        const result = await db
+            .from("advertisement_requests")
+            .insert({
+                user_id: user.id,
+                company_name: document.getElementById("adCompany").value.trim(),
+                title: document.getElementById("adTitle").value.trim(),
+                phone: document.getElementById("adPhone").value.trim(),
+                website_url: document.getElementById("adWebsite").value.trim() || null,
+                image_url: path,
+                duration_days: Number(document.getElementById("adDuration").value)
+            });
+
+        if (result.error) throw result.error;
+
+        alert("Reklam başvurunuz alındı. Ödeme ve yönetici onayı bekleniyor.");
+
+        form.reset();
+        document.getElementById("adRequestBox").hidden = true;
+
+    } catch (error) {
+        alert("Hata: " + error.message);
+    } finally {
+        button.disabled = false;
+    }
+};
 </script>
 
 </body>
