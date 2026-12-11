@@ -287,9 +287,7 @@ const card=document.createElement("div");
 card.className="card";
 
 const image = /^data:image\/jpeg;base64,/.test(item.photo)
-
-? <img src="${safe(item.photo)}" alt="İlan fotoğrafı">
-
+? '<img src="' + safe(item.photo) + '" alt="İlan fotoğrafı">'
 : "";
 
 card.innerHTML=`
